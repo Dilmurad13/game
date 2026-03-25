@@ -1,0 +1,39 @@
+name: event-tracker-live
+
+services:
+  db:
+    image: postgres:latest
+    environment:
+      POSTGRES_DB: eventtracker
+      POSTGRES_USER: eventtracker
+      POSTGRES_PASSWORD: eventtracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://eventtracker:eventtracker@db:5432/eventtracker
+      CORS_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173"
+      REDIS_URL: ""
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      VITE_API_BASE: http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+
